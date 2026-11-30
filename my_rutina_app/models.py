@@ -12,7 +12,7 @@ class Elemento:
 
 @dataclasses.dataclass
 class Rutina:
-    id: uuid
+    id: str
     nombre: str
     dificultad_total: int
     sexo: str

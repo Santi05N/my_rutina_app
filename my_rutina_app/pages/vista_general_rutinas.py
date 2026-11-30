@@ -1,0 +1,18 @@
+import reflex as rx
+from .vista_rutina import vista_rutina
+from .modal_elementos import modal_elementos
+from .vista_lista_rutinas import vista_lista_rutinas
+from ..states.rutina_state import RutinaState
+
+def general_rutinas() -> rx.Component:
+
+    return rx.box(
+        rx.match(
+            RutinaState.vista_actual,
+            ("lista", vista_lista_rutinas()),
+            ("rutina", vista_rutina()),
+        ),
+        modal_elementos(),
+        width="100%",
+        padding_bottom="84px",
+        )

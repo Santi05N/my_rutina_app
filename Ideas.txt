@@ -1,0 +1,10 @@
+Vista Inicio:
+marcar asistencia, ver rutina con mas dificultad, cantidad de dias asistidos, seleccionar genero
+
+Vista rutinas:
+...
+
+Vista calendario:
+marcar animo al inicio y al final, ver eventos, 
+
+Vista pruebas:

@@ -1,45 +1,83 @@
+import uuid
 import reflex as rx
 from my_rutina_app.models import Elemento, Rutina
-import uuid
+
 
 class RutinaState(rx.State):
-    rutina = Rutina(
-        id=uuid.uuid4(), 
-        nombre='Nueva Rutina', 
-        elementos=[], 
-        dificultad_total=0, 
-        sexo='M'
-        )
+    rutinas: list[Rutina] = []
+    rutina_activa_id: str = ""
+    mostrar_elementos: bool = False
+    vista_actual: str = "lista"  # "lista" o "rutina"
+    
+    def ir_a_lista(self):
+        self.vista_actual = "lista"
 
-    def calcular_dificultad(self) -> int:
-        dificultad_total = 0 
+    def ir_a_rutina(self):
+        self.vista_actual = "rutina"
+
+
+    def abrir_rutina_en_vista(self, rutina_id: str):
+        self.vista_actual = "rutina"
+        return self.seleccionar_rutina(rutina_id)
+
+    @rx.var
+    def rutina_activa(self) -> Rutina | None:
+        for r in self.rutinas:
+            if str(r.id) == self.rutina_activa_id:
+                return r
+        return self.rutinas[0] if self.rutinas else None
+
+    def crear_rutina(self):
+        nueva = Rutina(
+            id=str(uuid.uuid4()),
+            nombre="Nueva Rutina",
+            elementos=[],
+            dificultad_total=0,
+            sexo="M",
+        )
+        self.rutinas.append(nueva)
+        self.rutina_activa_id = str(nueva.id)
+
+    def seleccionar_rutina(self, rutina_id: str):
+        self.rutina_activa_id = str(rutina_id)
+
+    def _recalcular_dificultad(self, rutina: Rutina):
+        dificultad_total = 0
         trif_o_quad = 0
-        for elem in self.rutina.elementos:
+        for elem in rutina.elementos:
             dificultad_total += elem.dificultad
-            if 'triffis' in elem.nombre.lower() or 'quadriffis' in elem.nombre.lower():
+            if "triffis" in elem.nombre.lower() or "quadriffis" in elem.nombre.lower():
                 trif_o_quad += 1
-        if self.rutina.sexo == 'M':
+
+        if rutina.sexo == "M":
             if trif_o_quad > 5:
                 dificultad_total += (trif_o_quad - 5) * 3
         else:
             if trif_o_quad > 2:
                 dificultad_total += (trif_o_quad - 2) * 3
-        self.rutina.dificultad_total = dificultad_total
+
+        rutina.dificultad_total = dificultad_total
 
     def cambiar_sexo(self):
-        self.rutina.sexo = 'F' if self.rutina.sexo == 'M' else 'M'
-
-
-    def limite_elementos(self):
-        if len(self.rutina.elementos) == 10:
-            return False
-        return True
+        for i, r in enumerate(self.rutinas):
+            if str(r.id) == self.rutina_activa_id:
+                r.sexo = "F" if r.sexo == "M" else "M"
+                self._recalcular_dificultad(r)
+                self.rutinas[i] = r
+                break
 
     def agregar_elemento(self, item: Elemento):
-        if self.limite_elementos:
-            self.rutina.elementos.append(item)
-            self.calcular_dificultad()
-            # return f"{item.fig} agregado correctamente"
-        # else:
-            # Mostrar mensaje que ya no se pueden agregar mas elementos
-            # return "Se alcanzo el limite de elementos en la rutina"
+        for i, r in enumerate(self.rutinas):
+            if str(r.id) == self.rutina_activa_id:
+                if len(r.elementos) >= 10:
+                    return
+                r.elementos.append(item)
+                self._recalcular_dificultad(r)
+                self.rutinas[i] = r
+                break
+
+    def abrir_elementos(self):
+        self.mostrar_elementos = True
+
+    def cerrar_elementos(self):
+        self.mostrar_elementos = False
