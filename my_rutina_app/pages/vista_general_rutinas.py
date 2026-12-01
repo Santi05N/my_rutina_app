@@ -1,6 +1,6 @@
 import reflex as rx
 from .vista_rutina import vista_rutina
-from .modal_elementos import modal_elementos
+from ..components.modal_elementos import modal_elementos
 from .vista_lista_rutinas import vista_lista_rutinas
 from ..states.rutina_state import RutinaState
 

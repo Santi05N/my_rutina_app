@@ -6,15 +6,15 @@ def elemento_box(item: Elemento, nombre_funcion: str) -> rx.Component:
 
     bg_color = rx.match(
         item.direccion,
-        ('f', rx.color('orange',3)),
-        ('b', rx.color('violet',3)),
-        rx.color('cyan',3)
+        ('f', rx.color_mode_cond(light="#EF9A12",dark="#FDAB25")),
+        ('b', rx.color_mode_cond(light=rx.color('violet',5), dark="#db0ffa")),
+        rx.color_mode_cond(light="#22b2bd", dark="#0bebfb")
     )
     border_color = rx.match(
             item.direccion,
-            ('f', rx.color('orange',7)),
-            ('b', rx.color('violet',7)),
-            rx.color('cyan', 7)
+            ('f', rx.color_mode_cond(light="#EF9A12",dark="#FDAB25")),
+            ('b', rx.color_mode_cond(light=rx.color('violet',5), dark="#db0ffa")),
+            rx.color_mode_cond(light="#22b2bd", dark="#0bebfb")
         )
 
     boton_match = rx.match(
@@ -25,13 +25,13 @@ def elemento_box(item: Elemento, nombre_funcion: str) -> rx.Component:
     )
     
     return rx.card(
-        # Tira de color a la izquierda del elemento
+        
         rx.hstack(
 
             # Simbologia fig y color de fondo segun la direccion
             rx.box(
                 rx.text(f"{item.fig}", size="4"),
-                padding='3',
+                padding='3px',
                 border_radius="4px",
                 bg=bg_color,
             ),
@@ -45,9 +45,9 @@ def elemento_box(item: Elemento, nombre_funcion: str) -> rx.Component:
 
             # Dificultad del elemento
             rx.box(
-                rx.text("Diff:", size="1", color_scheme="gray"),
+                rx.text("Diff:", size="1"),
                 rx.text(
-                    item.dificultad, weight="bold", size="4", class_name="mono"
+                    item.dificultad, weight="bold", size="4",
                 ),
                 text_align="right",
             ),
@@ -60,8 +60,10 @@ def elemento_box(item: Elemento, nombre_funcion: str) -> rx.Component:
             width="100%",
         ),
         
+        # Tira de color a la izquierda del elemento
         border_left = f"4px solid {border_color}",
         width = "100%",
         variant="surface",
         margin="2px 2px 0 0",
+        #bg_color=rx.color_mode_cond(light="white",dark="#00000090")
     )

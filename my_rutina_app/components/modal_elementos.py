@@ -1,7 +1,7 @@
 import reflex as rx
 from ..states.rutina_state import RutinaState
-from ..components.cuadro_busqueda import cuadro_busqueda
-from ..components.lista_elementos import lista_elementos
+from .cuadro_busqueda import cuadro_busqueda
+from .lista_elementos import lista_elementos
 
 def modal_elementos() -> rx.Component:
     return rx.cond(
@@ -9,8 +9,9 @@ def modal_elementos() -> rx.Component:
         rx.box(
             rx.box(
                 rx.vstack(
+                    # Parte donde esta el boton de cerrar y el cuadro de busqueda
                     rx.hstack(
-                        rx.text("Elementos disponibles", weight="bold", size="4"),
+                        rx.heading("Elementos", weight="bold", size="4"),
                         rx.spacer(),
                         rx.button(
                             "Cerrar",
@@ -21,17 +22,22 @@ def modal_elementos() -> rx.Component:
                         align="center",
                         width="100%",
                     ),
+
                     cuadro_busqueda(),
+                    # Parte donde se muestran los elementos
                     rx.box(
                         lista_elementos(),
                         overflow_y="auto",
                         max_height="70vh",
                         width="100%",
                     ),
+                    
                     spacing="3",
                     width="100%",
                 ),
-                bg="white",
+
+                # Estilo de la parte del encabezado, boton de cerrar y busqueda
+                bg=rx.color_mode_cond(light="white", dark="black"),
                 padding="4px",
                 border_radius="8px",
                 width="95%",
@@ -40,6 +46,7 @@ def modal_elementos() -> rx.Component:
                 overflow_y="auto",
                 on_click=rx.stop_propagation,
             ),
+
             position="fixed",
             inset="0",
             z_index="100",

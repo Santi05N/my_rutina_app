@@ -47,14 +47,13 @@ def vista_rutina() -> rx.Component:
             width="100%",
         ),
         # Separador para que la nota de dificultad este siempre al final
-        rx.spacer(),
+        # rx.spacer(),
 
         rx.divider(),
 
         # Parte de abajo: dificultad total en color negro y tamaño grande
         rx.text(
             f"Diff: {RutinaState.rutina_activa.dificultad_total}",
-            color="black",
             size="8",
             weight="bold",
             padding="0 4px",

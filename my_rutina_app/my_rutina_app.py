@@ -1,7 +1,7 @@
 import reflex as rx
 # from .pruebas.listas_mult import index, Objetos, rutina
 # from .pruebas.prueba1 import index
-from .components.nav_bar import navbar_rutinas
+from .components.nav_bar import floating_bottom_navbar
 from .states.nav_state import NavState
 from .pages.vista_general_rutinas import general_rutinas
 
@@ -12,11 +12,11 @@ def index() -> rx.Component:
     #     margin="10px",
     #     )
     return rx.box(
-        navbar_rutinas(),
+        floating_bottom_navbar(),
         rx.match(
             NavState.vista_actual,
-            ("inicio", rx.text("Aun no implementado")),
-            ("rutina", general_rutinas()),
+            ("Inicio", rx.center(rx.color_mode.button())),
+            ("Rutinas", general_rutinas()),
         ),
         width="100%",
         padding_bottom="84px",
