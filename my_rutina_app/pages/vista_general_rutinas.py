@@ -3,12 +3,13 @@ from .vista_rutina import vista_rutina
 from ..components.modal_elementos import modal_elementos
 from .vista_lista_rutinas import vista_lista_rutinas
 from ..states.rutina_state import RutinaState
+from ..states.lista_rutinas_state import ListaRutinasState
 
 def general_rutinas() -> rx.Component:
 
     return rx.box(
         rx.match(
-            RutinaState.vista_actual,
+            ListaRutinasState.vista_actual,
             ("lista", vista_lista_rutinas()),
             ("rutina", vista_rutina()),
         ),

@@ -1,11 +1,11 @@
 import reflex as rx
-from ..states.rutina_state import RutinaState
+from ..states.lista_rutinas_state import ListaRutinasState
 from .cuadro_busqueda import cuadro_busqueda
 from .lista_elementos import lista_elementos
 
 def modal_elementos() -> rx.Component:
     return rx.cond(
-        RutinaState.mostrar_elementos,
+        ListaRutinasState.mostrar_elementos,
         rx.box(
             rx.box(
                 rx.vstack(
@@ -15,7 +15,7 @@ def modal_elementos() -> rx.Component:
                         rx.spacer(),
                         rx.button(
                             "Cerrar",
-                            on_click=RutinaState.cerrar_elementos,
+                            on_click=ListaRutinasState.cerrar_elementos,
                             variant="soft",
                             color_scheme="red",
                         ),
@@ -54,6 +54,6 @@ def modal_elementos() -> rx.Component:
             display="flex",
             align_items="center",
             justify_content="center",
-            on_click=RutinaState.cerrar_elementos,
+            on_click=ListaRutinasState.cerrar_elementos,
         ),
     )

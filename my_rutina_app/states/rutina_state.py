@@ -1,86 +1,79 @@
 import uuid
 import reflex as rx
 from my_rutina_app.models import Elemento, Rutina
+from ..states.lista_rutinas_state import ListaRutinasState
 
 
 class RutinaState(rx.State):
-    rutinas: list[Rutina] = []
-    rutina_activa_id: str = ""
-    mostrar_elementos: bool = False
-    vista_actual: str = "lista"  # "lista" o "rutina"
-    
-    def ir_a_lista(self):
-        self.vista_actual = "lista"
 
-    def ir_a_rutina(self):
-        self.vista_actual = "rutina"
+    rutina: Rutina | None = None
 
-
-    def abrir_rutina_en_vista(self, rutina_id: str):
-        self.vista_actual = "rutina"
-        return self.seleccionar_rutina(rutina_id)
-
-    @rx.var
-    def rutina_activa(self) -> Rutina | None:
-        for r in self.rutinas:
-            if str(r.id) == self.rutina_activa_id:
-                return r
-        return self.rutinas[0] if self.rutinas else None
-
-    def crear_rutina(self):
-        nueva = Rutina(
-            id=str(uuid.uuid4()),
-            nombre="Nueva Rutina",
-            elementos=[],
-            dificultad_total=0,
-            sexo="M",
-        )
-        self.rutinas.append(nueva)
-        self.rutina_activa_id = str(nueva.id)
-
-    def seleccionar_rutina(self, rutina_id: str):
-        self.rutina_activa_id = str(rutina_id)
-
-    def _recalcular_dificultad(self, rutina: Rutina):
+    def _recalcular_dificultad(self):
+        if self.rutina is None:
+            return     
+           
         dificultad_total = 0
         trif_o_quad = 0
-        for elem in rutina.elementos:
+        for elem in self.rutina.elementos:
             dificultad_total += elem.dificultad
             if "triffis" in elem.nombre.lower() or "quadriffis" in elem.nombre.lower():
                 trif_o_quad += 1
 
-        if rutina.sexo == "M":
+        if self.rutina.sexo == "M":
             if trif_o_quad > 5:
                 dificultad_total += (trif_o_quad - 5) * 3
         else:
             if trif_o_quad > 2:
                 dificultad_total += (trif_o_quad - 2) * 3
 
-        rutina.dificultad_total = dificultad_total
+        self.rutina.dificultad_total = dificultad_total
 
-    def cambiar_sexo(self):
-        for i, r in enumerate(self.rutinas):
-            if str(r.id) == self.rutina_activa_id:
-                r.sexo = "F" if r.sexo == "M" else "M"
-                self._recalcular_dificultad(r)
-                self.rutinas[i] = r
+    async def _sincronizar_con_lista(self):
+        if self.rutina is None:
+            return
+        lista_state = await self.get_state(ListaRutinasState)
+        for i, r in enumerate(lista_state.rutinas):
+            if str(r.id) == str(self.rutina.id):
+                lista_state.rutinas[i] = self.rutina
                 break
 
-    def agregar_elemento(self, item: Elemento):
-        for i, r in enumerate(self.rutinas):
-            if str(r.id) == self.rutina_activa_id:
-                if len(r.elementos) >= 10:
-                    return
-                r.elementos.append(item)
-                self._recalcular_dificultad(r)
-                self.rutinas[i] = r
+    @rx.event
+    async def abrir_rutina(self, rutina_id: str):
+        lista_state = await self.get_state(ListaRutinasState)
+        lista_state.abrir_rutina_en_vista(rutina_id)
+
+        for r in lista_state.rutinas:
+            if str(r.id) == str(rutina_id):
+                self.rutina = r
                 break
 
-    def set_nombre_rutina(self, nombre: str):
-        self.rutina_activa.nombre = nombre
+    @rx.event
+    async def cambiar_sexo(self):
+        if self.rutina is None:
+            return
+        self.rutina.sexo = "F" if self.rutina.sexo == "M" else "M"
+        self._recalcular_dificultad()
+        await self._sincronizar_con_lista()
 
-    def abrir_elementos(self):
-        self.mostrar_elementos = True
+    @rx.event
+    async def set_nombre_rutina(self, nombre: str):
+        if self.rutina is None:
+            return
+        self.rutina.nombre = nombre
+        await self._sincronizar_con_lista()
 
-    def cerrar_elementos(self):
-        self.mostrar_elementos = False
+    @rx.event
+    async def agregar_elemento(self, item: Elemento):
+        if self.rutina is None or len(self.rutina.elementos) >= 10:
+            return
+        self.rutina.elementos.append(item)
+        self._recalcular_dificultad()
+        await self._sincronizar_con_lista()
+
+    @rx.event
+    async def quitar_elemento(self, indice: int):
+        if self.rutina is None or not (0 <= indice < len(self.rutina.elementos)):
+            return
+        self.rutina.elementos.pop(indice)
+        self._recalcular_dificultad()
+        await self._sincronizar_con_lista()
