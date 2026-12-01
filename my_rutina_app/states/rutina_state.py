@@ -76,6 +76,9 @@ class RutinaState(rx.State):
                 self.rutinas[i] = r
                 break
 
+    def set_nombre_rutina(self, nombre: str):
+        self.rutina_activa.nombre = nombre
+
     def abrir_elementos(self):
         self.mostrar_elementos = True
 

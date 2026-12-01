@@ -1,5 +1,6 @@
 import reflex as rx
 from ..states.rutina_state import RutinaState
+from ..components.editor_nombre_rutina import name_editor_component, Edit
 from ..components.elemento_basico import elemento_box
 
 
@@ -17,7 +18,7 @@ def vista_rutina() -> rx.Component:
             rx.button(
                 rx.icon("pencil"),
                 variant="soft",
-                #on_click=... # Funcion que cambie el nombre de la rutina, 
+                on_click=Edit.start_editing # Funcion que cambie el nombre de la rutina, 
                              # y un componente que aparezca en medio de la pantalla para cambiar el nombre
             ),
             rx.spacer(),
@@ -57,6 +58,12 @@ def vista_rutina() -> rx.Component:
             size="8",
             weight="bold",
             padding="0 4px",
+        ),
+
+        # Componente para editar nombre
+        rx.cond(
+            Edit.is_editing,
+            name_editor_component(),
         ),
         spacing="4",
         width="100%",        

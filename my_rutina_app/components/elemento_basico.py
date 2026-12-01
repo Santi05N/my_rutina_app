@@ -7,14 +7,14 @@ def elemento_box(item: Elemento, nombre_funcion: str) -> rx.Component:
     bg_color = rx.match(
         item.direccion,
         ('f', rx.color_mode_cond(light="#EF9A12",dark="#FDAB25")),
-        ('b', rx.color_mode_cond(light=rx.color('violet',5), dark="#db0ffa")),
-        rx.color_mode_cond(light="#22b2bd", dark="#0bebfb")
+        ('b', rx.color_mode_cond(light="#e452fc", dark="#db0ffa")),
+        rx.color_mode_cond(light="#22b2bd", dark="#05718A")
     )
     border_color = rx.match(
             item.direccion,
             ('f', rx.color_mode_cond(light="#EF9A12",dark="#FDAB25")),
-            ('b', rx.color_mode_cond(light=rx.color('violet',5), dark="#db0ffa")),
-            rx.color_mode_cond(light="#22b2bd", dark="#0bebfb")
+            ('b', rx.color_mode_cond(light="#e452fc", dark="#db0ffa")),
+            rx.color_mode_cond(light="#03b1be", dark="#05718A")
         )
 
     boton_match = rx.match(
