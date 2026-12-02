@@ -1,8 +1,9 @@
 import reflex as rx
 from ..states.elementos_state import Elemento
 from .boton_simple import boton_simple
+from ..states.rutina_state import RutinaState
 
-def elemento_box(item: Elemento, nombre_funcion: str) -> rx.Component:
+def elemento_box(item: Elemento, nombre_funcion: str, indice: int =0) -> rx.Component:
 
     bg_color = rx.match(
         item.direccion,
@@ -19,9 +20,9 @@ def elemento_box(item: Elemento, nombre_funcion: str) -> rx.Component:
 
     boton_match = rx.match(
         nombre_funcion,
-        ("agregar", boton_simple("Agregar a rutina", "green")),
-        ("borrar", boton_simple("Eliminar de rutina", "red")),
-        boton_simple("Favorito", "gray")
+        ("agregar", boton_simple("Agregar a rutina", "green", RutinaState.agregar_elemento(item))),
+        ("borrar", boton_simple("Eliminar de rutina", "red", RutinaState.quitar_elemento(indice))),
+        boton_simple("Favorito", "gray", None)
     )
     
     return rx.card(

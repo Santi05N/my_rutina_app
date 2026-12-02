@@ -15,7 +15,7 @@ def vista_rutina() -> rx.Component:
                 rx.button(
                     rx.icon("reply", size=24),
                     rx.text("Atras"),
-                    on_click=ListaRutinasState.ir_a_lista
+                    on_click=ListaRutinasState.volver_a_lista
                 ),
                 rx.text(RutinaState.rutina.nombre, weight="bold", size="5"),
                 rx.button(
@@ -41,7 +41,31 @@ def vista_rutina() -> rx.Component:
             rx.vstack(
                 rx.foreach(
                     RutinaState.rutina.elementos,
-                    lambda item: elemento_box(item, "borrar"),
+                    lambda item, idx: rx.hstack(
+                        rx.vstack(
+                            rx.icon_button(
+                                rx.icon("chevron-up", size=16),
+                                size="3",
+                                variant="soft",
+                                disabled=idx == 0,
+                                on_click=RutinaState.mover_elemento(idx, -1),
+                                cursor="pointer",
+                            ),
+                            rx.icon_button(
+                                rx.icon("chevron-down", size=16),
+                                size="3",
+                                variant="soft",
+                                disabled=idx == RutinaState.rutina.elementos.length() - 1,
+                                on_click=RutinaState.mover_elemento(idx, 1),
+                                cursor="pointer",
+                            ),
+                            spacing="1",
+                        ),
+                        elemento_box(item, "borrar", indice=idx),
+                        align="center",
+                        spacing="2",
+                        width="100%",
+                    ),
                 ),
                 rx.button(
                     "Agregar elementos",

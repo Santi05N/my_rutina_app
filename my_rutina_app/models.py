@@ -1,19 +1,16 @@
 import reflex as rx
-import uuid
-import dataclasses
 
-@dataclasses.dataclass
-class Elemento:
+class Elemento(rx.Base):
     nombre: str
     fig: str
     posicion: str | None
-    dificultad: int
+    dificultad: int | float
     direccion: str | None
 
-@dataclasses.dataclass
-class Rutina:
+
+class Rutina(rx.Base):
     id: str
     nombre: str
-    dificultad_total: int
+    dificultad_total: int | float
     sexo: str
     elementos: list[Elemento]

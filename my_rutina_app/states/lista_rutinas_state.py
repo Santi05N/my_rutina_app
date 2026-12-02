@@ -1,22 +1,51 @@
 import reflex as rx
 import uuid
 from my_rutina_app.models import Elemento, Rutina
+from ..db.mongo import cargar_rutinas_db, guardar_rutinas_db
+from .auth_state import AuthState
+
+
+def _serializar_rutina(rutina: Rutina) -> dict:
+    if hasattr(rutina, "model_dump"):
+        return rutina.model_dump()
+    return rutina.dict()
 
 class ListaRutinasState(rx.State):
     rutinas: list[Rutina] = []
     mostrar_elementos: bool = False
     vista_actual: str = "lista"  # "lista" o "rutina"
     rutina_activa_id: str = ""
-        
-    def ir_a_lista(self):
-        self.vista_actual = "lista"
 
+    @rx.event
     def ir_a_rutina(self):
         self.vista_actual = "rutina"
 
     # Crear funcion para leer la base de datos y cargar rutinas
-    def get_rutinas(self):
-        ...
+    @rx.event
+    async def get_rutinas(self):
+        auth = await self.get_state(AuthState)
+        if not auth.autenticado or not auth.usuario_actual:
+            self.rutinas = []
+            return
+
+        datos = cargar_rutinas_db(auth.usuario_actual)
+        rutinas_cargadas: list[Rutina] = []
+        for item in datos:
+            if isinstance(item, dict):
+                rutinas_cargadas.append(Rutina(**item))
+
+        self.rutinas = rutinas_cargadas
+        if self.rutinas and not self.rutina_activa_id:
+            self.rutina_activa_id = str(self.rutinas[0].id)
+
+    async def guardar_en_bd(self):
+        auth = await self.get_state(AuthState)
+        if not auth.autenticado or not auth.usuario_actual:
+            return
+
+        payload = [_serializar_rutina(r) for r in self.rutinas]
+        guardar_rutinas_db(auth.usuario_actual, payload)
+
 
     @rx.var
     def rutina_activa(self) -> Rutina | None:

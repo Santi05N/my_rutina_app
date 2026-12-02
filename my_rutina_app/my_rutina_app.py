@@ -4,6 +4,8 @@ import reflex as rx
 from .components.nav_bar import floating_bottom_navbar
 from .states.nav_state import NavState
 from .pages.vista_general_rutinas import general_rutinas
+from .pages.vista_auth import auth_gate
+from .states.lista_rutinas_state import ListaRutinasState
 
 def index() -> rx.Component:
     # return rx.box(
@@ -11,15 +13,18 @@ def index() -> rx.Component:
     #     lista_elementos(),
     #     margin="10px",
     #     )
-    return rx.box(
-        floating_bottom_navbar(),
-        rx.match(
-            NavState.vista_actual,
-            ("Inicio", rx.center(rx.color_mode.button())),
-            ("Rutinas", general_rutinas()),
-        ),
-        width="100%",
-        padding_bottom="84px",
+    return auth_gate(
+            rx.box(
+            floating_bottom_navbar(),
+            rx.match(
+                NavState.vista_actual,
+                ("Inicio", rx.center(rx.color_mode.button())),
+                ("Rutinas", general_rutinas()),
+            ),
+            width="100%",
+            padding_bottom="84px",
+            on_mount=ListaRutinasState.get_rutinas,
+            )
         )
 
 app = rx.App(
