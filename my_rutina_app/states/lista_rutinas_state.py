@@ -6,15 +6,26 @@ from .auth_state import AuthState
 
 
 def _serializar_rutina(rutina: Rutina) -> dict:
-    if hasattr(rutina, "model_dump"):
-        return rutina.model_dump()
-    return rutina.dict()
+    return {
+        "id": str(rutina.id),
+        "nombre": rutina.nombre,
+        "dificultad": rutina.dificultad,
+        "sexo": rutina.sexo,
+        "elementos": [
+            elem.model_dump() if hasattr(elem, "model_dump") else dict(elem)
+            for elem in list(rutina.elementos)
+        ],
+    }
 
 class ListaRutinasState(rx.State):
     rutinas: list[Rutina] = []
     mostrar_elementos: bool = False
     vista_actual: str = "lista"  # "lista" o "rutina"
     rutina_activa_id: str = ""
+
+    @rx.event
+    def ir_a_lista(self):
+        self.vista_actual = "lista"
 
     @rx.event
     def ir_a_rutina(self):
@@ -32,6 +43,9 @@ class ListaRutinasState(rx.State):
         rutinas_cargadas: list[Rutina] = []
         for item in datos:
             if isinstance(item, dict):
+                data=dict(item)
+                if "dificultad" not in data or data["dificultad"] is None:
+                    data["dificultadl"] = data.get("dificultad_total", 0)
                 rutinas_cargadas.append(Rutina(**item))
 
         self.rutinas = rutinas_cargadas
@@ -59,7 +73,7 @@ class ListaRutinasState(rx.State):
                 id=str(uuid.uuid4()),
                 nombre="Nueva Rutina",
                 elementos=[],
-                dificultad_total=0,
+                dificultad=0,
                 sexo="M",
             )
             self.rutinas.append(nueva)

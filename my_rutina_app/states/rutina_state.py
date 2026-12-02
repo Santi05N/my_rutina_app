@@ -28,7 +28,7 @@ class RutinaState(rx.State):
                 dificultad_total += Decimal((trif_o_quad - 2) * 3)
 
         dificultad_limpia = dificultad_total.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
-        self.rutina.dificultad_total = float(dificultad_limpia)
+        self.rutina.dificultad = float(dificultad_limpia)
 
     async def _sincronizar_con_lista(self):
         if self.rutina is None:

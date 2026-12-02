@@ -15,7 +15,7 @@ def vista_rutina() -> rx.Component:
                 rx.button(
                     rx.icon("reply", size=24),
                     rx.text("Atras"),
-                    on_click=ListaRutinasState.volver_a_lista
+                    on_click=RutinaState.volver_a_lista
                 ),
                 rx.text(RutinaState.rutina.nombre, weight="bold", size="5"),
                 rx.button(
@@ -69,7 +69,8 @@ def vista_rutina() -> rx.Component:
                 ),
                 rx.button(
                     "Agregar elementos",
-                    on_click=ListaRutinasState.abrir_elementos
+                    on_click=ListaRutinasState.abrir_elementos,
+                    disabled=RutinaState.rutina.elementos.length() >= 10,
                 ),
                 spacing="3",
                 width="100%",
@@ -81,7 +82,7 @@ def vista_rutina() -> rx.Component:
 
             # Parte de abajo: dificultad total en color negro y tamaño grande
             rx.text(
-                f"Diff: {RutinaState.rutina.dificultad_total}",
+                f"Diff: {RutinaState.rutina.dificultad}",
                 size="8",
                 weight="bold",
                 padding="0 4px",
@@ -99,7 +100,7 @@ def vista_rutina() -> rx.Component:
             rx.text("No hay ninguna rutina seleccionada."),
             rx.button(
                 "Volver a la lista",
-                on_click=ListaRutinasState.ir_a_lista,
+                on_click=RutinaState.volver_a_lista,
             ),
             spacing="3",
             width="100%",

@@ -53,7 +53,7 @@ class AuthState(rx.State):
         self.mensaje_error = ""
         self.mensaje_exito = ""
 
-        nombre_usuario = self.usuario.strip().lower()
+        nombre_usuario = self.usuario
         clave = self.password
 
         if not nombre_usuario or not clave:
@@ -92,7 +92,7 @@ class AuthState(rx.State):
         self.mensaje_error = ""
         self.mensaje_exito = ""
 
-        nombre_usuario = self.usuario.strip().lower()
+        nombre_usuario = self.usuario
         clave = self.password
         confirmacion = self.confirm_password
 

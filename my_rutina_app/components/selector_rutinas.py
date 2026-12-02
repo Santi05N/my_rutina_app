@@ -11,7 +11,7 @@ def selector_rutinas() -> rx.Component:
                     rx.hstack(
                         rx.text(rutina.nombre, weight="bold"),
                         rx.badge(
-                            f"Diff: {rutina.dificultad_total}",
+                            f"Diff: {rutina.dificultad}",
                             variant="surface",
                             color_scheme="blue",
                         ),

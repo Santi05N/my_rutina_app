@@ -1,6 +1,6 @@
-import reflex as rx
+from pydantic import BaseModel
 
-class Elemento(rx.Base):
+class Elemento(BaseModel):
     nombre: str
     fig: str
     posicion: str | None
@@ -8,9 +8,9 @@ class Elemento(rx.Base):
     direccion: str | None
 
 
-class Rutina(rx.Base):
+class Rutina(BaseModel):
     id: str
     nombre: str
-    dificultad_total: int | float
+    dificultad: int | float
     sexo: str
     elementos: list[Elemento]
