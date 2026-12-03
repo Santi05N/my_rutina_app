@@ -91,3 +91,20 @@ class ListaRutinasState(rx.State):
 
     def cerrar_elementos(self):
         self.mostrar_elementos = False
+
+    @rx.event
+    async def eliminar_rutina(self, rutina_id: str | None = None):
+        objetivo_id = str(rutina_id or self.rutina_activa_id)
+        if not objetivo_id:
+            return
+
+        self.rutinas = [r for r in self.rutinas if str(r.id) != objetivo_id]
+
+        if self.rutinas:
+            if self.rutina_activa_id == objetivo_id:
+                self.rutina_activa_id = str(self.rutinas[0].id)
+        else:
+            self.rutina_activa_id = ""
+
+        self.vista_actual = "lista"
+        await self.guardar_en_bd()

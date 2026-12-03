@@ -81,11 +81,55 @@ def vista_rutina() -> rx.Component:
             rx.divider(),
 
             # Parte de abajo: dificultad total en color negro y tamaño grande
-            rx.text(
-                f"Diff: {RutinaState.rutina.dificultad}",
-                size="8",
-                weight="bold",
-                padding="0 4px",
+            
+            rx.hstack(
+                rx.alert_dialog.root(
+                    rx.alert_dialog.trigger(
+                        rx.button(
+                            rx.icon("trash-2", size=18),
+                            rx.text("Eliminar rutina"),
+                            color_scheme="red",
+                            variant="soft",
+                            cursor="pointer",
+                        ),
+                    ),
+                    rx.alert_dialog.content(
+                        rx.alert_dialog.title("Eliminar rutina"),
+                        rx.alert_dialog.description(
+                            "¿Seguro que deseas eliminar esta rutina? Esta acción se guardará en la base de datos y no se puede deshacer."
+                        ),
+                        rx.flex(
+                            rx.alert_dialog.cancel(
+                                rx.button(
+                                    "Cancelar",
+                                    variant="soft",
+                                    color_scheme="gray",
+                                    cursor="pointer",
+                                ),
+                            ),
+                            rx.alert_dialog.action(
+                                rx.button(
+                                    "Sí, eliminar",
+                                    color_scheme="red",
+                                    on_click=RutinaState.eliminar_rutina_actual,
+                                    cursor="pointer",
+                                ),
+                            ),
+                            spacing="3",
+                            justify="end",
+                            margin_top="16px",
+                        ),
+                        max_width="420px",
+                    ),
+                ),
+                rx.text(
+                    f"Diff: {RutinaState.rutina.dificultad}",
+                    size="8",
+                    weight="bold",
+                    padding="0 4px",
+                ),
+                align="center",
+                spacing="3",
             ),
 
             # Componente para editar nombre

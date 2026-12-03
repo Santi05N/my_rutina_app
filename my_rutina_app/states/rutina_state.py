@@ -102,3 +102,13 @@ class RutinaState(rx.State):
         lista_state = await self.get_state(ListaRutinasState)
         await lista_state.guardar_en_bd()
         lista_state.ir_a_lista()
+
+    @rx.event
+    async def eliminar_rutina_actual(self):
+        if self.rutina is None:
+            return
+
+        rutina_id = str(self.rutina.id)
+        lista_state = await self.get_state(ListaRutinasState)
+        await lista_state.eliminar_rutina(rutina_id)
+        self.rutina = None

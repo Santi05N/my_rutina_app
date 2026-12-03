@@ -53,6 +53,25 @@ def guardar_rutinas_db(usuario: str, lista_rutinas: list[dict]):
     users.update_one({"usuario": usuario}, {"$set": {"rutinas": lista_rutinas}})
 
 
+def cargar_ejercicios_db(usuario: str) -> list[dict]:
+    users = get_users_collection()
+    doc = users.find_one({"usuario": usuario}, {"ejercicios": 1, "_id": 0})
+    if doc:
+        return doc.get("ejercicios", [])
+    return []
+
+
+def guardar_ejercicios_db(usuario: str, lista_ejercicios: list[dict]):
+    users = get_users_collection()
+    users.update_one(
+        {"usuario": usuario},
+        {"$set": {"ejercicios": lista_ejercicios}},
+        upsert=True,
+    )
+
+
+
+# <---- Posible elminiacion porque cambie las notas ----> 
 def guardar_notas_rutina_db(usuario: str, id_rutina: str, notas: list[dict]):
     users = get_users_collection()
     campo_update = f"notas.{id_rutina}"
@@ -72,3 +91,4 @@ def cargar_notas_rutina_db(usuario: str, rutina_id: str) -> list[dict]:
     if doc and "notas" in doc and rutina_id in doc["notas"]:
         return doc["notas"][rutina_id]
     return []
+# <------------------- ############# ------------------>

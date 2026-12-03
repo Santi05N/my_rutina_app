@@ -6,6 +6,7 @@ from .states.nav_state import NavState
 from .pages.vista_general_rutinas import general_rutinas
 from .pages.vista_auth import auth_gate
 from .states.lista_rutinas_state import ListaRutinasState
+from .pages.vista_general_ejercicios import general_ejercicios
 
 def index() -> rx.Component:
     # return rx.box(
@@ -20,10 +21,10 @@ def index() -> rx.Component:
                 NavState.vista_actual,
                 ("Inicio", rx.center(rx.color_mode.button())),
                 ("Rutinas", general_rutinas()),
+                ("Ejercicios", general_ejercicios())
             ),
             width="100%",
             padding_bottom="84px",
-            on_mount=ListaRutinasState.get_rutinas,
             )
         )
 

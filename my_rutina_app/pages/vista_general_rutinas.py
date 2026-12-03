@@ -16,4 +16,5 @@ def general_rutinas() -> rx.Component:
         modal_elementos(),
         width="100%",
         padding_bottom="84px",
+        on_mount=ListaRutinasState.get_rutinas,
         )

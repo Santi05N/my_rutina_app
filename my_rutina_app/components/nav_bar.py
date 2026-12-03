@@ -79,7 +79,7 @@ def floating_bottom_navbar() -> rx.Component:
     items = [
         ("house", "Inicio"),
         ("clipboard_pen", "Rutinas"),
-        ("bar-chart-2", "Stats"),
+        ("bar-chart-2", "Ejercicios"),
         ("bell", "Alertas"),
         ("user", "Perfil"),
     ]
