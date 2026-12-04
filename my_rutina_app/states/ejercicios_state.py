@@ -5,15 +5,31 @@ from ..models import RegistroEjercicio, TipoEjercicio
 from .auth_state import AuthState
 
 
+def _calcular_nota_final(
+    dificultad: float,
+    tof: float,
+    horizontal: float,
+    ejecucion: float,
+) -> float:
+    return round(dificultad + tof + horizontal + ejecucion, 2)
+
+
 def _serializar_registro(reg: RegistroEjercicio) -> dict:
     data = reg.model_dump() if hasattr(reg, "model_dump") else dict(reg)
+    dificultad = float(data.get("dificultad", 0.0) or 0.0)
+    tof = float(data.get("tof", 0.0) or 0.0)
+    horizontal = float(data.get("horizontal", 0.0) or 0.0)
+    ejecucion = float(data.get("ejecucion", 0.0) or 0.0)
+    nota_final = _calcular_nota_final(dificultad, tof, horizontal, ejecucion)
     return {
         "id": str(data.get("id", "")),
         "fecha": str(data.get("fecha", "")),
         "elementos": int(data.get("elementos", 0) or 0),
-        "dificultad": float(data.get("dificultad", 0.0) or 0.0),
-        "tof": float(data.get("tof", 0.0) or 0.0),
-        "horizontal": float(data.get("horizontal", 0.0) or 0.0),
+        "dificultad": dificultad,
+        "tof": tof,
+        "horizontal": horizontal,
+        "ejecucion": ejecucion,
+        "nota_final": nota_final,
         "comentarios": str(data.get("comentarios", "")),
     }
 
@@ -48,7 +64,10 @@ class EjerciciosState(rx.State):
     edit_dificultad: str = "0.0"
     edit_tof: str = "0.0"
     edit_horizontal: str = "0.0"
+    edit_ejecucion: str = "0.0"
     edit_comentarios: str = ""
+
+
 
     @rx.var
     def tipo_activo(self) -> TipoEjercicio | None:
@@ -78,6 +97,7 @@ class EjerciciosState(rx.State):
             self.edit_dificultad = "0.0"
             self.edit_tof = "0.0"
             self.edit_horizontal = "0.0"
+            self.edit_ejecucion = "0.0"
             self.edit_comentarios = ""
             return
         self.edit_fecha = str(reg.fecha)
@@ -85,6 +105,7 @@ class EjerciciosState(rx.State):
         self.edit_dificultad = str(reg.dificultad)
         self.edit_tof = str(reg.tof)
         self.edit_horizontal = str(reg.horizontal)
+        self.edit_ejecucion = str(reg.ejecucion)
         self.edit_comentarios = str(reg.comentarios)
 
     @rx.event
@@ -143,6 +164,10 @@ class EjerciciosState(rx.State):
     @rx.event
     def set_edit_horizontal(self, val: str):
         self.edit_horizontal = val
+
+    @rx.event
+    def set_edit_ejecucion(self, val: str):
+        self.edit_ejecucion = val   
 
     @rx.event
     def set_edit_comentarios(self, val: str):
@@ -230,6 +255,11 @@ class EjerciciosState(rx.State):
         except ValueError:
             horizontal_val = 0.0
 
+        try:
+            ejecucion_val = float(self.edit_ejecucion.strip() or "0.0")
+        except ValueError:
+            ejecucion_val = 0.0
+
         for idx_t, tipo in enumerate(self.tipos_ejercicio):
             if str(tipo.id) == self.tipo_activo_id:
                 nuevos_regs: list[RegistroEjercicio] = []
@@ -243,6 +273,8 @@ class EjerciciosState(rx.State):
                                 dificultad=dificultad_val,
                                 tof=tof_val,
                                 horizontal=horizontal_val,
+                                ejecucion=ejecucion_val,
+                                nota_final=_calcular_nota_final(dificultad_val, tof_val, horizontal_val, ejecucion_val),
                                 comentarios=self.edit_comentarios,
                             )
                         )
@@ -271,3 +303,38 @@ class EjerciciosState(rx.State):
     async def atras_desde_lista_fechas(self):
         await self.guardar_ejercicios_en_bd()
         self.vista_ejercicios_actual = "lista_tipos"
+
+    @rx.var
+    def edit_nota_final(self) -> float:
+        try:
+            dif = float(self.edit_dificultad.strip() or "0.0")
+        except ValueError:
+            dif = 0.0
+        try:
+            tof = float(self.edit_tof.strip() or "0.0")
+        except ValueError:
+            tof = 0.0
+        try:
+            hor = float(self.edit_horizontal.strip() or "0.0")
+        except ValueError:
+            hor = 0.0
+        try:
+            eje = float(self.edit_ejecucion.strip() or "0.0")
+        except ValueError:
+            eje = 0.0
+        return _calcular_nota_final(dif, tof, hor, eje)
+
+    @rx.var
+    def nota_mas_alta(self) -> float:
+        maxima: float | None = None
+        for tipo in self.tipos_ejercicio:
+            for reg in tipo.registros:
+                nota = _calcular_nota_final(
+                    float(reg.dificultad or 0.0),
+                    float(reg.tof or 0.0),
+                    float(reg.horizontal or 0.0),
+                    float(reg.ejecucion or 0.0),
+                )
+                if maxima is None or nota > maxima:
+                    maxima = nota
+        return maxima if maxima is not None else 0.0

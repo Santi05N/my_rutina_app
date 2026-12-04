@@ -23,6 +23,8 @@ class RegistroEjercicio(BaseModel):
     dificultad: float = 0.0
     tof: float = 0.0
     horizontal: float = 0.0
+    ejecucion: float = 0.0
+    nota_final: float = 0.0
     comentarios: str = ""
 
 

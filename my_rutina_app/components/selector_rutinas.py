@@ -9,16 +9,18 @@ def selector_rutinas() -> rx.Component:
                 ListaRutinasState.rutinas,
                 lambda rutina: rx.button(
                     rx.hstack(
-                        rx.text(rutina.nombre, weight="bold"),
+                        rx.text(rutina.nombre, weight="bold", color="#000", size="4"),
                         rx.badge(
                             f"Diff: {rutina.dificultad}",
                             variant="surface",
-                            color_scheme="blue",
+                            background="orange",
+                            color="#000",
                         ),
                         rx.badge(
                             f"{rutina.elementos.length()}/10",
                             variant="surface",
-                            color_scheme="gray",
+                            background="gray",
+                            color="#000",
                         ),
                         spacing="2",
                         align="center",
@@ -29,14 +31,15 @@ def selector_rutinas() -> rx.Component:
                         "solid",
                         "soft",
                     ),
-                    color_scheme=rx.cond(
+                    background=rx.cond(
                         ListaRutinasState.rutina_activa_id == rutina.id,
-                        "blue",
-                        "gray",
+                        "#007dfa",
+                        "#838f9a",
                     ),
                     cursor="pointer",
                     width="100%",
-                    height="20vp",
+                    #height="20vp",
+                    padding="14px 16px",
                 ),
             ),
             rx.button(

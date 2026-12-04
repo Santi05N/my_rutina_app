@@ -21,4 +21,5 @@ def general_ejercicios() -> rx.Component:
         margin="0 auto",
         on_mount=EjerciciosState.cargar_ejercicios,
         # background=...,
+        padding_bottom="84px",
     )
