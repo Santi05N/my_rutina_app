@@ -7,4 +7,5 @@ config = rx.Config(
         rx.plugins.TailwindV4Plugin(),
     ],
     frontend_host="0.0.0.0",
+    env_file=".env",
 )

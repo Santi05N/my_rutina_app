@@ -5,13 +5,11 @@ from pymongo import MongoClient
 from pymongo.collection import Collection
 from pymongo.server_api import ServerApi
 
-DEFAULT_MONGO_URI = (
-    "mongodb+srv://san23isco_db_user:cTvI4srzHMItTmke@apprutinas.skxadhh.mongodb.net/?appName=AppRutinas"
-)
+
 
 @lru_cache(maxsize=1)
 def get_users_collection() -> Collection:
-    uri = os.getenv("MONGO_URI", DEFAULT_MONGO_URI)
+    uri = os.getenv("MONGO_URI")
     db_name = os.getenv("MONGO_DB", "rutinas_db")
     if not uri:
         raise RuntimeError("Falta configurar la variable de entorno MONGODB_URI.")
