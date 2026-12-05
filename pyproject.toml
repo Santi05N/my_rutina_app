@@ -8,6 +8,8 @@ dependencies = [
     "bcrypt>=5.1.0",
     "pymongo>=4.20.2",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
     "reflex>=0.9.8.post1",
+    "reflex-hosting-cli>=0.2.5",
     "reflex-swipe>=1.1.2",
 ]
