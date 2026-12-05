@@ -3,20 +3,24 @@ from ..states.auth_state import AuthState
 
 def _placeholder_imagen_login() -> rx.Component:
     """Espacio reservado en el centro del login para agregar la imagen después."""
-    return rx.center(
-        rx.vstack(
-            rx.icon("image", size=36),
-            rx.text("Espacio para imagen", size="2", color="gray"),
-            spacing="1",
-            align="center",
+    # return rx.center(
+    #     rx.vstack(
+    #         rx.icon("image", size=36),
+    #         rx.text("Espacio para imagen", size="2", color="gray"),
+    #         spacing="1",
+    #         align="center",
+    #     ),
+    #     width="180px",
+    #     height="180px",
+    #     border="2px dashed var(--gray-a6)",
+    #     border_radius="16px",
+    #     background="var(--gray-a2)",
+    # )
+    return rx.image(
+            src="/IMG-20261115-WA0017.jpg",
+            border="4px solid #555",
+            border_radius="16px",
         ),
-        width="180px",
-        height="180px",
-        border="2px dashed var(--gray-a6)",
-        border_radius="16px",
-        background="var(--gray-a2)",
-    )
-
 
 def vista_login() -> rx.Component:
     return rx.center(
