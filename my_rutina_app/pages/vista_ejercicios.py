@@ -3,6 +3,7 @@ from ..models import RegistroEjercicio
 from ..states.ejercicios_state import EjerciciosState
 
 
+
 def _fila_fecha_ejercicio(reg: RegistroEjercicio) -> rx.Component:
     return rx.hstack(
         rx.vstack(
@@ -69,8 +70,8 @@ def vista_ejercicios() -> rx.Component:
             rx.input(
                 value=EjerciciosState.nueva_fecha,
                 on_change=EjerciciosState.set_nueva_fecha,
-                placeholder="Fecha (ej. 2026-12-03)...",
                 width="100%",
+                type="date",
                 # color_scheme=...,
             ),
             rx.button(

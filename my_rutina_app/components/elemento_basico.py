@@ -1,7 +1,8 @@
 import reflex as rx
-from ..states.elementos_state import Elemento
+from ..states.elementos_state import ElementosState
 from .boton_simple import boton_simple
 from ..states.rutina_state import RutinaState
+from ..models import Elemento
 
 def elemento_box(item: Elemento, nombre_funcion: str, indice: int =0) -> rx.Component:
 
@@ -21,7 +22,39 @@ def elemento_box(item: Elemento, nombre_funcion: str, indice: int =0) -> rx.Comp
     boton_match = rx.match(
         nombre_funcion,
         ("agregar", boton_simple("Agregar a rutina", "green", RutinaState.agregar_elemento(item))),
-        ("borrar", boton_simple("Eliminar de rutina", "red", RutinaState.quitar_elemento(indice))),
+        ("borrar",
+         rx.alert_dialog.root(
+             rx.alert_dialog.trigger(
+                boton_simple("Eliminar de rutina", "red", None)
+             ),
+             rx.alert_dialog.content(
+                 rx.alert_dialog.title("Eliminar elemento"),
+                 rx.alert_dialog.description(
+                     f"Desea eliminar {item.fig} de su rutina?"
+                 ),
+                 rx.flex(
+                    rx.alert_dialog.cancel(
+                        rx.button(
+                            "No",
+                            on_click=RutinaState.popover_open,
+                            variant="soft",
+                            color_scheme="gray",
+                            cursor="pointer",
+                        ),
+                    ),
+                    rx.alert_dialog.action(
+                        rx.button(
+                            "Eliminar",
+                            on_click=RutinaState.quitar_elemento(indice),
+                            color_scheme="red",
+                        ),
+                    ),
+                    spacing="3",
+                ),
+
+             )
+         ), 
+         ),
         boton_simple("Favorito", "gray", None)
     )
     

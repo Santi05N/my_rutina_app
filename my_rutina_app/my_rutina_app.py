@@ -8,6 +8,7 @@ from .pages.vista_auth import auth_gate
 from .states.lista_rutinas_state import ListaRutinasState
 from .pages.vista_general_ejercicios import general_ejercicios
 from .pages.vista_general_inicio import vista_general_inicio
+from .pages.vista_juez import vista_juez
 
 def index() -> rx.Component:
     # return rx.box(
@@ -41,3 +42,4 @@ app = rx.App(
 )
 # app.add_page(vista_elementos, route='/v')
 app.add_page(index, route='/')
+app.add_page(vista_juez, route='/juez')

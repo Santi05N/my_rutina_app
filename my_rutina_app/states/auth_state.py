@@ -49,7 +49,7 @@ class AuthState(rx.State):
         self.mensaje_error = ""
 
     @rx.event
-    def login(self):
+    async def login(self):
         self.mensaje_error = ""
         self.mensaje_exito = ""
 
@@ -62,7 +62,7 @@ class AuthState(rx.State):
 
         self.cargando = True
         try:
-            usuarios = cargar_usuarios_db()
+            usuarios = await cargar_usuarios_db()
             hash_guardado = usuarios.get(nombre_usuario)
 
             if not hash_guardado:
@@ -88,7 +88,7 @@ class AuthState(rx.State):
             self.cargando = False
 
     @rx.event
-    def registrar(self):
+    async def registrar(self):
         self.mensaje_error = ""
         self.mensaje_exito = ""
 
@@ -114,13 +114,13 @@ class AuthState(rx.State):
 
         self.cargando = True
         try:
-            usuarios = cargar_usuarios_db()
+            usuarios = await cargar_usuarios_db()
             if nombre_usuario in usuarios:
                 self.mensaje_error = "Ese nombre de usuario ya está registrado."
                 return
 
             hashed = bcrypt.hashpw(clave.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
-            guardar_usuario_db(nombre_usuario, hashed)
+            await guardar_usuario_db(nombre_usuario, hashed)
 
             self.password = ""
             self.confirm_password = ""

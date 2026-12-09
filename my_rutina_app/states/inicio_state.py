@@ -1,6 +1,6 @@
 import reflex as rx
 from .auth_state import AuthState
-
+from .nav_state import NavState
 
 class InicioState(rx.State):
     # "panel" | "calcular_notas" | "asistencia" | "humor"
@@ -30,3 +30,8 @@ class InicioState(rx.State):
     @rx.event
     def ir_a_humor(self):
         self.subvista_inicio = "humor"
+
+    @rx.event
+    async def ir_a_ejercicios(self):
+        navbar = await self.get_state(NavState)
+        navbar.ir_a("Ejercicios")

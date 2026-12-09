@@ -3,6 +3,7 @@ import reflex as rx
 from ..db.mongo import cargar_ejercicios_db, guardar_ejercicios_db
 from ..models import RegistroEjercicio, TipoEjercicio
 from .auth_state import AuthState
+from datetime import date
 
 
 def _calcular_nota_final(
@@ -56,7 +57,7 @@ class EjerciciosState(rx.State):
 
     # Campos para crear nuevo tipo o nuevo registro
     nuevo_tipo_nombre: str = ""
-    nueva_fecha: str = ""
+    nueva_fecha: str = str(date.today)
 
     # Campos editables de la vista individual
     edit_fecha: str = ""
@@ -67,6 +68,13 @@ class EjerciciosState(rx.State):
     edit_ejecucion: str = "0.0"
     edit_comentarios: str = ""
 
+
+    @rx.event
+    async def borrar_ejercicio(self):
+        for idx, r in enumerate(self.registros_tipo_activo):
+            if str(r.id) == self.registro_activo_id:
+                self.registros_tipo_activo.pop(idx)
+                await self.guardar_ejercicios_en_bd()
 
 
     @rx.var
@@ -115,7 +123,7 @@ class EjerciciosState(rx.State):
             self.tipos_ejercicio = []
             return
 
-        datos = cargar_ejercicios_db(auth.usuario_actual)
+        datos = await cargar_ejercicios_db(auth.usuario_actual)
         cargados: list[TipoEjercicio] = []
         for item in datos:
             if isinstance(item, dict):
@@ -135,7 +143,7 @@ class EjerciciosState(rx.State):
             return
 
         payload = [_serializar_tipo(t) for t in list(self.tipos_ejercicio)]
-        guardar_ejercicios_db(auth.usuario_actual, payload)
+        await guardar_ejercicios_db(auth.usuario_actual, payload)
 
     @rx.event
     def set_nuevo_tipo_nombre(self, val: str):

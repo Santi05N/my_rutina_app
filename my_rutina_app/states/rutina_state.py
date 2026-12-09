@@ -8,14 +8,53 @@ from decimal import Decimal, ROUND_HALF_UP
 class RutinaState(rx.State):
 
     rutina: Rutina | None = None
+    popover_state: bool = False
+    
+    @rx.event   
+    def popover_open(self):
+        self.popover_state = not self.popover_state
+
+    @staticmethod
+    def _clave_elemento(elem: Elemento) -> tuple[str, str, str, str]:
+        return (
+            elem.fig.strip().lower(),
+            (elem.posicion or "").strip().lower(),
+            elem.nombre.strip().lower(),
+            (elem.direccion or "").strip().lower(),
+        )
+
+    @rx.var
+    def indices_repetidos(self) -> list[bool]:
+        if self.rutina is None:
+            return []
+        vistos: set[tuple[str, str, str, str]] = set()
+        resultado: list[bool] = []
+        for elem in self.rutina.elementos:
+            clave = self._clave_elemento(elem)
+            if clave in vistos:
+                resultado.append(True)
+            else:
+                vistos.add(clave)
+                resultado.append(False)
+        return resultado
+
+    @rx.var
+    def hay_elementos_repetidos(self) -> bool:
+        return any(self.indices_repetidos)
 
     def _recalcular_dificultad(self):
         if self.rutina is None:
-            return     
-           
+            return
+
+        vistos: set[tuple[str, str, str, str]] = set()
         dificultad_total = Decimal("0")
         trif_o_quad = 0
         for elem in self.rutina.elementos:
+            clave = self._clave_elemento(elem)
+            if clave in vistos:
+                continue
+            vistos.add(clave)
+
             dificultad_total += Decimal(str(elem.dificultad))
             if "triffis" in elem.nombre.lower() or "quadriffis" in elem.nombre.lower():
                 trif_o_quad += 1
@@ -47,6 +86,7 @@ class RutinaState(rx.State):
         for r in lista_state.rutinas:
             if str(r.id) == str(rutina_id):
                 self.rutina = r
+                self._recalcular_dificultad()
                 break
 
     @rx.event
@@ -71,14 +111,17 @@ class RutinaState(rx.State):
         self.rutina.elementos.append(item)
         self._recalcular_dificultad()
         await self._sincronizar_con_lista()
+        yield rx.toast.success("Elemento añadido a rutina", position="top-center")
 
     @rx.event
     async def quitar_elemento(self, indice: int):
+        self.popover_open()
         if self.rutina is None or not (0 <= indice < len(self.rutina.elementos)):
             return
         self.rutina.elementos.pop(indice)
         self._recalcular_dificultad()
         await self._sincronizar_con_lista()
+        yield rx.toast.success("Elemento eliminado de rutina", position="top-center")
 
     @rx.event
     async def mover_elemento(self, indice: int, direccion: int):

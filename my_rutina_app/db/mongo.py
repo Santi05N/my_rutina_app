@@ -1,36 +1,53 @@
+import asyncio
 import os
-from functools import lru_cache
-from dotenv import load_dotenv
-from pymongo import MongoClient
-from pymongo.collection import Collection
+from pymongo import AsyncMongoClient
+from pymongo.asynchronous.collection import AsyncCollection
 from pymongo.server_api import ServerApi
 
 
+_client: AsyncMongoClient | None = None
+_users_collection: AsyncCollection | None = None
+_collection_lock: asyncio.Lock | None = None
 
-@lru_cache(maxsize=1)
-def get_users_collection() -> Collection:
-    uri = os.getenv("MONGO_URI")
-    db_name = os.getenv("MONGO_DB", "rutinas_db")
-    if not uri:
-        raise RuntimeError("Falta configurar la variable de entorno MONGODB_URI.")
-    client = MongoClient(uri, server_api=ServerApi("1"), serverSelectionTimeoutMS=5000)
-    db = client[db_name]
-    users = db["usuarios"]
-    users.create_index("usuario", unique=True)
-    return users
 
-def cargar_usuarios_db() -> dict[str, str]:
-    users = get_users_collection()
+async def get_users_collection() -> AsyncCollection:
+    global _client, _users_collection, _collection_lock
+
+    if _users_collection is not None:
+        return _users_collection
+
+    if _collection_lock is None:
+        _collection_lock = asyncio.Lock()
+
+    async with _collection_lock:
+        if _users_collection is not None:
+            return _users_collection
+
+        uri = os.getenv("MONGO_URI")
+        db_name = os.getenv("MONGO_DB", "rutinas_db")
+        if not uri:
+            raise RuntimeError("Falta configurar la variable de entorno MONGO_URI.")
+
+        _client = AsyncMongoClient(uri, server_api=ServerApi("1"), serverSelectionTimeoutMS=5000)
+        db = _client[db_name]
+        users = db["usuarios"]
+        await users.create_index("usuario", unique=True)
+        _users_collection = users
+
+    return _users_collection
+
+async def cargar_usuarios_db() -> dict[str, str]:
+    users = await get_users_collection()
     usuarios: dict[str, str] = {}
-    for doc in users.find({}, {"usuario": 1, "password": 1, "_id": 0}):
+    async for doc in users.find({}, {"usuario": 1, "password": 1, "_id": 0}):
         if "usuario" in doc and "password" in doc:
             usuarios[doc["usuario"]] = doc["password"]
     return usuarios
 
 
-def guardar_usuario_db(usuario: str, hash_clave: str):
-    users = get_users_collection()
-    resultado = users.insert_one({
+async def guardar_usuario_db(usuario: str, hash_clave: str):
+    users = await get_users_collection()
+    resultado = await users.insert_one({
         "usuario": usuario,
         "password": hash_clave,
         "rutinas": [],
@@ -38,30 +55,30 @@ def guardar_usuario_db(usuario: str, hash_clave: str):
     return resultado.inserted_id
 
 
-def cargar_rutinas_db(usuario: str) -> list[dict]:
-    users = get_users_collection()
-    usr_encontrado = users.find_one({"usuario": usuario}, {"rutinas": 1, "_id": 0})
+async def cargar_rutinas_db(usuario: str) -> list[dict]:
+    users = await get_users_collection()
+    usr_encontrado = await users.find_one({"usuario": usuario}, {"rutinas": 1, "_id": 0})
     if usr_encontrado:
         return usr_encontrado.get("rutinas", [])
     return []
 
 
-def guardar_rutinas_db(usuario: str, lista_rutinas: list[dict]):
-    users = get_users_collection()
-    users.update_one({"usuario": usuario}, {"$set": {"rutinas": lista_rutinas}})
+async def guardar_rutinas_db(usuario: str, lista_rutinas: list[dict]):
+    users = await get_users_collection()
+    await users.update_one({"usuario": usuario}, {"$set": {"rutinas": lista_rutinas}})
 
 
-def cargar_ejercicios_db(usuario: str) -> list[dict]:
-    users = get_users_collection()
-    doc = users.find_one({"usuario": usuario}, {"ejercicios": 1, "_id": 0})
+async def cargar_ejercicios_db(usuario: str) -> list[dict]:
+    users = await get_users_collection()
+    doc = await users.find_one({"usuario": usuario}, {"ejercicios": 1, "_id": 0})
     if doc:
         return doc.get("ejercicios", [])
     return []
 
 
-def guardar_ejercicios_db(usuario: str, lista_ejercicios: list[dict]):
-    users = get_users_collection()
-    users.update_one(
+async def guardar_ejercicios_db(usuario: str, lista_ejercicios: list[dict]):
+    users = await get_users_collection()
+    await users.update_one(
         {"usuario": usuario},
         {"$set": {"ejercicios": lista_ejercicios}},
         upsert=True,
@@ -70,19 +87,19 @@ def guardar_ejercicios_db(usuario: str, lista_ejercicios: list[dict]):
 
 
 # <---- Posible elminiacion porque cambie las notas ----> 
-def guardar_notas_rutina_db(usuario: str, id_rutina: str, notas: list[dict]):
-    users = get_users_collection()
+async def guardar_notas_rutina_db(usuario: str, id_rutina: str, notas: list[dict]):
+    users = await get_users_collection()
     campo_update = f"notas.{id_rutina}"
-    users.update_one(
+    await users.update_one(
         {"usuario": usuario},
         {"$set": {campo_update: notas}},
         upsert=True,
     )
 
 
-def cargar_notas_rutina_db(usuario: str, rutina_id: str) -> list[dict]:
-    users = get_users_collection()
-    doc = users.find_one(
+async def cargar_notas_rutina_db(usuario: str, rutina_id: str) -> list[dict]:
+    users = await get_users_collection()
+    doc = await users.find_one(
         {"usuario": usuario},
         {f"notas.{rutina_id}": 1, "_id": 0},
     )

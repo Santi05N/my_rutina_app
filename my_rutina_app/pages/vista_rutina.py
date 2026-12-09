@@ -62,6 +62,13 @@ def vista_rutina() -> rx.Component:
                             spacing="1",
                         ),
                         elemento_box(item, "borrar", indice=idx),
+                        border=rx.cond(
+                            RutinaState.indices_repetidos[idx],
+                            "2px solid #dc2626",
+                            "2px solid transparent",
+                        ),
+                        border_radius="10px",
+                        padding="4px",
                         align="center",
                         spacing="2",
                         width="100%",
@@ -130,6 +137,25 @@ def vista_rutina() -> rx.Component:
                 ),
                 align="center",
                 spacing="3",
+            ),
+
+            rx.cond(
+                RutinaState.hay_elementos_repetidos,
+                rx.hstack(
+                    rx.icon("triangle-alert", size=18, color="#dc2626"),
+                    rx.text(
+                        "Hay elementos repetidos (no se suman en la dificultad).",
+                        color="#dc2626",
+                        weight="medium",
+                        size="3",
+                    ),
+                    align="center",
+                    spacing="2",
+                    padding="8px 12px",
+                    border_radius="8px",
+                    border="1px solid rgba(220, 38, 38, 0.35)",
+                    background_color="rgba(220, 38, 38, 0.08)",
+                ),
             ),
 
             # Componente para editar nombre

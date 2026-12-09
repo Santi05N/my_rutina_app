@@ -39,7 +39,7 @@ class ListaRutinasState(rx.State):
             self.rutinas = []
             return
 
-        datos = cargar_rutinas_db(auth.usuario_actual)
+        datos = await cargar_rutinas_db(auth.usuario_actual)
         rutinas_cargadas: list[Rutina] = []
         for item in datos:
             if isinstance(item, dict):
@@ -58,7 +58,7 @@ class ListaRutinasState(rx.State):
             return
 
         payload = [_serializar_rutina(r) for r in self.rutinas]
-        guardar_rutinas_db(auth.usuario_actual, payload)
+        await guardar_rutinas_db(auth.usuario_actual, payload)
 
 
     @rx.var

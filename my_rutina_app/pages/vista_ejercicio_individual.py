@@ -34,6 +34,7 @@ def vista_ejercicio_individual() -> rx.Component:
                 on_change=EjerciciosState.set_edit_fecha,
                 placeholder="Fecha",
                 width="100%",
+                type="date",
                 # color_scheme=...,
             ),
             width="100%",
@@ -182,7 +183,7 @@ def vista_ejercicio_individual() -> rx.Component:
         ),
         rx.vstack(
             rx.text(
-                "comentarios sobre el ejercicio",
+                "Comentarios sobre el ejercicio",
                 size="3",
                 weight="bold",
                 # color=...,
@@ -203,6 +204,13 @@ def vista_ejercicio_individual() -> rx.Component:
             spacing="2",
             # border_color=...,
             # background=...,
+        ),
+        rx.button(
+            rx.icon("trash_2", size=20),
+            "Eliminar rutina",
+            background="red",
+            border_radius="8px",
+            on_click=EjerciciosState.borrar_ejercicio,
         ),
         flex="1",
         width="100%",

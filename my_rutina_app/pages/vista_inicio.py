@@ -1,7 +1,7 @@
 import reflex as rx
 from ..states.ejercicios_state import EjerciciosState
 from ..states.inicio_state import InicioState
-
+from ..states.nav_state import NavState
 
 
 def vista_inicio() -> rx.Component:
@@ -69,7 +69,7 @@ def vista_inicio() -> rx.Component:
                     border_radius="18px",
                     border="1px solid",
                     cursor="pointer",
-                    on_click=InicioState.ir_a_asistencia,
+                    # on_click=InicioState.ir_a_asistencia,
                     # border_color=...,
                     # background=...,
                 ),
@@ -90,7 +90,7 @@ def vista_inicio() -> rx.Component:
                     border_radius="18px",
                     border="1px solid",
                     cursor="pointer",
-                    on_click=InicioState.ir_a_humor,
+                    # on_click=InicioState.ir_a_humor, 
                     # border_color=...,
                     # background=...,
                 ),
@@ -120,6 +120,7 @@ def vista_inicio() -> rx.Component:
                     padding="14px",
                     border_radius="18px",
                     border="1px solid",
+                    on_click=InicioState.ir_a_ejercicios,
                     # border_color=...,
                     # background=...,
                 ),
