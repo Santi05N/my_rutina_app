@@ -4,7 +4,7 @@ from .boton_simple import boton_simple
 from ..states.rutina_state import RutinaState
 from ..models import Elemento
 
-def elemento_box(item: Elemento, nombre_funcion: str, indice: int =0) -> rx.Component:
+def elemento_box(item: Elemento, nombre_funcion: str, indice: int =0, repetido: bool = False) -> rx.Component:
 
     bg_color = rx.match(
         item.direccion,
@@ -80,8 +80,14 @@ def elemento_box(item: Elemento, nombre_funcion: str, indice: int =0) -> rx.Comp
             # Dificultad del elemento
             rx.box(
                 rx.text("Diff:", size="1"),
-                rx.text(
-                    item.dificultad, weight="bold", size="4",
+                rx.cond(
+                    repetido,
+                    rx.text(
+                        "0", weight="bold", size="4"
+                    ),
+                    rx.text(
+                        item.dificultad, weight="bold", size="4",
+                    ),
                 ),
                 text_align="right",
             ),

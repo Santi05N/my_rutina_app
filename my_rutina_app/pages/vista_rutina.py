@@ -61,7 +61,7 @@ def vista_rutina() -> rx.Component:
                             ),
                             spacing="1",
                         ),
-                        elemento_box(item, "borrar", indice=idx),
+                        elemento_box(item, "borrar", indice=idx, repetido=RutinaState.indices_repetidos[idx]),
                         border=rx.cond(
                             RutinaState.indices_repetidos[idx],
                             "2px solid #dc2626",

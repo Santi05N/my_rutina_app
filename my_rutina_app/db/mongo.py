@@ -85,6 +85,23 @@ async def guardar_ejercicios_db(usuario: str, lista_ejercicios: list[dict]):
     )
 
 
+async def cargar_asistencias_db(usuario: str) -> list[str]:
+    users = await get_users_collection()
+    doc = await users.find_one({"usuario": usuario}, {"asistencias": 1, "_id": 0})
+    if doc:
+        return doc.get("asistencias", [])
+    return []
+
+
+async def guardar_asistencias_db(usuario: str, asistencias: list[str]):
+    users = await get_users_collection()
+    await users.update_one(
+        {"usuario": usuario},
+        {"$set": {"asistencias": asistencias}},
+        upsert=True,
+    )
+
+
 
 # <---- Posible elminiacion porque cambie las notas ----> 
 async def guardar_notas_rutina_db(usuario: str, id_rutina: str, notas: list[dict]):

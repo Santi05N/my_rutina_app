@@ -69,7 +69,7 @@ def vista_inicio() -> rx.Component:
                     border_radius="18px",
                     border="1px solid",
                     cursor="pointer",
-                    # on_click=InicioState.ir_a_asistencia,
+                    on_click=InicioState.ir_a_asistencia,
                     # border_color=...,
                     # background=...,
                 ),
